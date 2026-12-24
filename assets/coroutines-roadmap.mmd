@@ -1,0 +1,16 @@
+flowchart LR
+    App["Coroutine Lab (:app)<br/>Jetpack Compose + ViewModel"]
+
+    M1["01-basics<br/>suspend · async/await · Dispatchers"]
+    M2["02-cancellation<br/>ensureActive · NonCancellable"]
+    M3["03-error-handling<br/>supervisorScope · timeout · retry"]
+    M4["04-flows<br/>debounce · flatMapLatest · StateFlow"]
+    M5["05-callbacks<br/>callbackFlow · suspendCancellable"]
+    M6["06-testing<br/>runTest · virtual time · Turbine"]
+
+    App --> M1
+    App --> M2
+    App --> M3
+    App --> M4
+    App --> M5
+    App --> M6

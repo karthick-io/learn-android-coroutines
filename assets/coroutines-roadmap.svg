@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 374" width="760" height="355" role="img" aria-label="Learn Android Coroutines Multi-Module Architecture">
+  <defs>
+    <style>
+      .title { font: 700 14.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #202124; }
+      .col-label { font: 700 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #5f6368; letter-spacing: 0.6px; }
+      .app-title { font: 700 13.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #ffffff; }
+      .app-sub { font: 500 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #e8f0fe; }
+      .mod-title { font: 700 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .mod-sub { font: 500 9.5px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; fill: #5f6368; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#5f6368"/>
+    </marker>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#000000" flood-opacity="0.07"/>
+    </filter>
+  </defs>
+
+  <!-- Card Background -->
+  <rect x="4" y="4" width="792" height="366" rx="14" fill="#f8f9fa" stroke="#dadce0" stroke-width="1.5"/>
+  <text x="24" y="32" class="title">learn-android-coroutines — Multi-Module Architecture</text>
+
+  <text x="128" y="56" text-anchor="middle" class="col-label">RUNNABLE ANDROID APP</text>
+  <text x="530" y="56" text-anchor="middle" class="col-label">NUMBERED EXAMPLE MODULES + UNIT TESTS</text>
+
+  <!-- Bus from :app to 6 modules -->
+  <g fill="none" stroke="#5f6368" stroke-width="2">
+    <path d="M 232 204 L 274 204"/>
+    <path d="M 274 96 L 274 318"/>
+  </g>
+  <path d="M 274 96 L 310 96" fill="none" stroke="#5f6368" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M 274 140 L 310 140" fill="none" stroke="#5f6368" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M 274 184 L 310 184" fill="none" stroke="#5f6368" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M 274 228 L 310 228" fill="none" stroke="#5f6368" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M 274 272 L 310 272" fill="none" stroke="#5f6368" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M 274 318 L 310 318" fill="none" stroke="#5f6368" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Left: Coroutine Lab App -->
+  <g filter="url(#shadow)">
+    <rect x="24" y="148" width="208" height="112" rx="14" fill="#1a73e8" stroke="#1557b0" stroke-width="2"/>
+    <text x="128" y="182" text-anchor="middle" class="app-title">Coroutine Lab (:app)</text>
+    <text x="128" y="204" text-anchor="middle" class="app-sub">Jetpack Compose + Material 3</text>
+    <text x="128" y="222" text-anchor="middle" class="app-sub">ViewModel · viewModelScope</text>
+    <text x="128" y="240" text-anchor="middle" class="app-sub">Live Interactive Execution Log</text>
+  </g>
+
+  <!-- Right: 6 Numbered Modules -->
+  <g filter="url(#shadow)">
+    <rect x="314" y="77" width="462" height="36" rx="8" fill="#ffffff" stroke="#1a73e8" stroke-width="1.5"/>
+    <text x="328" y="99" class="mod-title" fill="#174ea6">01-basics</text>
+    <text x="454" y="99" class="mod-sub">suspend · launch vs async/await · Dispatchers</text>
+
+    <rect x="314" y="121" width="462" height="36" rx="8" fill="#ffffff" stroke="#1e8e3e" stroke-width="1.5"/>
+    <text x="328" y="143" class="mod-title" fill="#137333">02-cancellation</text>
+    <text x="454" y="143" class="mod-sub">ensureActive · NonCancellable · cancel safety</text>
+
+    <rect x="314" y="165" width="462" height="36" rx="8" fill="#ffffff" stroke="#d93025" stroke-width="1.5"/>
+    <text x="328" y="187" class="mod-title" fill="#a50e0e">03-error-handling</text>
+    <text x="454" y="187" class="mod-sub">coroutineScope vs supervisorScope · retry</text>
+
+    <rect x="314" y="209" width="462" height="36" rx="8" fill="#ffffff" stroke="#8430ce" stroke-width="1.5"/>
+    <text x="328" y="231" class="mod-title" fill="#681da8">04-flows</text>
+    <text x="454" y="231" class="mod-sub">debounce · flatMapLatest · State/SharedFlow</text>
+
+    <rect x="314" y="253" width="462" height="36" rx="8" fill="#ffffff" stroke="#f9ab00" stroke-width="1.5"/>
+    <text x="328" y="275" class="mod-title" fill="#b06000">05-callbacks</text>
+    <text x="454" y="275" class="mod-sub">suspendCancellable · callbackFlow · awaitClose</text>
+
+    <rect x="314" y="299" width="462" height="36" rx="8" fill="#ffffff" stroke="#00897b" stroke-width="1.5"/>
+    <text x="328" y="321" class="mod-title" fill="#00695c">06-testing</text>
+    <text x="454" y="321" class="mod-sub">runTest · StandardTestDispatcher · Turbine</text>
+  </g>
+</svg>

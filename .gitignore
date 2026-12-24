@@ -1,0 +1,17 @@
+# Gradle
+.gradle/
+build/
+*/build/
+examples/*/build/
+
+# Local config
+local.properties
+
+# IDE / OS
+.idea/
+*.iml
+.DS_Store
+*.log
+*.hprof
+captures/
+.cxx/
