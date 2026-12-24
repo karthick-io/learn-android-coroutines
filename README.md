@@ -112,3 +112,14 @@ android preview render
 ```
 
 **Tech Stack:** Kotlin `2.3.20` · Coroutines `1.10.2` · Turbine `1.2.0` · AGP `9.0.1` · Gradle `9.1.0` · Compose BOM `2025.05.00` · SDK `36`
+
+---
+
+## 6. Top Interview Questions
+
+Preparing for Android interviews? Check out [**`INTERVIEW_QUESTIONS.md`**](INTERVIEW_QUESTIONS.md) for **15 high-signal Coroutines & Flow Q&As** with collapsible answers linked straight to the runnable modules—covering:
+
+- **Under the hood:** CPS state machines, `launch` vs. `async`, `Dispatchers.IO` vs. `Default`, `GlobalScope` pitfalls
+- **Cancellation & errors:** Cooperative loops, the `CancellationException` trap, `coroutineScope` vs. `supervisorScope`, `NonCancellable`
+- **Flow & Compose:** Cold `Flow` vs. `StateFlow` vs. `SharedFlow`, `collectAsStateWithLifecycle`, `flatMapLatest` search, `WhileSubscribed(5_000)`
+- **Callbacks & testing:** `suspendCancellableCoroutine` vs. `callbackFlow`, `StandardTestDispatcher` vs. `UnconfinedTestDispatcher`, and Turbine
