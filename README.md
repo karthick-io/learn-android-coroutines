@@ -30,19 +30,9 @@ Coroutines are **not** OS threads and **not** magic JVM primitives—they are a 
 3. **Suspend ≠ Block:** At a suspension point, the coroutine returns a `COROUTINE_SUSPENDED` marker and **frees the thread** back to the Dispatcher pool so UI frames or other coroutines can run immediately.
 4. **CoroutineContext & Job Tree:** Every coroutine carries a `CoroutineContext` (`Job` + `CoroutineDispatcher` + `CoroutineExceptionHandler`). Parent `Job`s track their children, so cancelling a parent cascades cancellation down the tree.
 
-```kotlin
-// What you write:
-suspend fun loadUser(): User {
-    val token = fetchToken()     // Suspension point 1 (label = 0 -> 1)
-    return fetchProfile(token)   // Suspension point 2 (label = 1 -> 2)
-}
+![Under the Hood: Kotlin Compiler State Machine (CPS)](assets/coroutine-under-the-hood.svg)
 
-// What the Kotlin compiler generates (simplified):
-fun loadUser(cont: Continuation<User>): Any {
-    // Saves `token` + `label` on `cont`, returns COROUTINE_SUSPENDED,
-    // and re-enters the next `when (label)` branch via cont.resumeWith(result)
-}
-```
+> Mermaid source: [`assets/coroutine-under-the-hood.mmd`](assets/coroutine-under-the-hood.mmd)
 
 ---
 

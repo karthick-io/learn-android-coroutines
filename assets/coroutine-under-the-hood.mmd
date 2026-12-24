@@ -1,0 +1,22 @@
+flowchart LR
+    subgraph Source["Kotlin Source & Heap State"]
+        direction TB
+        Code["suspend fun loadUser()<br/>1. val token = fetchToken()<br/>2. return fetchProfile(token)"]
+        Cont["Heap Continuation Object<br/>label: 0 -> 1 -> 2<br/>saved locals: token"]
+        Code -->|"kotlinc (CPS)"| Cont
+    end
+
+    subgraph SM["Generated State Machine: when (cont.label)"]
+        direction TB
+        L0["label = 0 (Start)<br/>label = 1; fetchToken(cont)"]
+        L1["label = 1 (Resume #1)<br/>label = 2; fetchProfile(token, cont)"]
+        L2["label = 2 (Done)<br/>Return User to caller"]
+        Susp["Thread Released!<br/>Returns COROUTINE_SUSPENDED<br/>Later: cont.resumeWith(result)"]
+
+        L0 -->|"Suspend"| Susp
+        Susp -->|"Resume (token)"| L1
+        L1 -->|"Suspend"| Susp
+        Susp -->|"Resume (User)"| L2
+    end
+
+    Source --> SM

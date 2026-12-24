@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 374" width="760" height="355" role="img" aria-label="Under the Hood: Kotlin Coroutine CPS and Compiler State Machine">
+  <defs>
+    <style>
+      .title { font: 700 14.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #202124; }
+      .lane-label { font: 700 10px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; letter-spacing: 0.5px; }
+      .node-title-w { font: 700 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #ffffff; }
+      .node-sub-w { font: 500 9.5px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; fill: #e8f0fe; }
+      .node-title { font: 700 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .node-sub { font: 500 9.5px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+      .edge-label { font: 600 9.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #3c4043; }
+      .pill { fill: #ffffff; stroke: #dadce0; stroke-width: 1; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#5f6368"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e8e3e"/>
+    </marker>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#000000" flood-opacity="0.07"/>
+    </filter>
+  </defs>
+
+  <!-- Outer Card -->
+  <rect x="4" y="4" width="792" height="366" rx="14" fill="#f8f9fa" stroke="#dadce0" stroke-width="1.5"/>
+  <text x="24" y="31" class="title">Under the Hood — Kotlin Compiler State Machine (CPS)</text>
+
+  <!-- Right Container: Generated State Machine -->
+  <rect x="248" y="46" width="532" height="308" rx="12" fill="#eef4fe" stroke="#c6dafc" stroke-width="1.3"/>
+  <text x="264" y="65" class="lane-label" fill="#174ea6">GENERATED STATE MACHINE  (when (cont.label))</text>
+
+  <!-- Left Column: Source -> CPS -> Heap Continuation -->
+  <path d="M 118 164 L 118 222" fill="none" stroke="#5f6368" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="72" y="182" width="92" height="20" rx="10" class="pill"/>
+  <text x="118" y="195.5" text-anchor="middle" class="edge-label">kotlinc (CPS)</text>
+
+  <!-- Connector from Left to State Machine -->
+  <path d="M 214 114 L 266 114" fill="none" stroke="#5f6368" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <g filter="url(#shadow)">
+    <!-- Kotlin Source -->
+    <rect x="22" y="68" width="192" height="96" rx="10" fill="#1a73e8" stroke="#1557b0" stroke-width="1.8"/>
+    <text x="118" y="92" text-anchor="middle" class="node-title-w">Your Kotlin Code</text>
+    <text x="118" y="114" text-anchor="middle" class="node-sub-w">suspend fun loadUser()</text>
+    <text x="118" y="131" text-anchor="middle" class="node-sub-w">1. token = fetchToken()</text>
+    <text x="118" y="148" text-anchor="middle" class="node-sub-w">2. fetchProfile(token)</text>
+
+    <!-- Heap Continuation Object -->
+    <rect x="22" y="226" width="192" height="106" rx="10" fill="#ffffff" stroke="#8430ce" stroke-width="1.6"/>
+    <text x="118" y="250" text-anchor="middle" class="node-title" fill="#681da8">Heap Continuation</text>
+    <text x="118" y="271" text-anchor="middle" class="node-sub" fill="#5f6368">label: 0 -> 1 -> 2</text>
+    <text x="118" y="288" text-anchor="middle" class="node-sub" fill="#5f6368">saved: token = "abc"</text>
+    <text x="118" y="305" text-anchor="middle" class="node-sub" fill="#681da8">resumeWith(result)</text>
+    <text x="118" y="321" text-anchor="middle" class="edge-label" style="fill:#5f6368;">(~few bytes on heap)</text>
+  </g>
+
+  <!-- State Machine Connectors -->
+  <!-- label=0 -> Thread Released (Suspend #1) -->
+  <path d="M 484 108 L 652 108 Q 664 108 664 120 L 664 142" fill="none" stroke="#d97706" stroke-width="2" marker-end="url(#arrow-amber)"/>
+  <rect x="520" y="98" width="96" height="19" rx="9.5" class="pill"/>
+  <text x="568" y="111" text-anchor="middle" class="edge-label" style="fill:#b06000;">1. Suspend</text>
+
+  <!-- Thread Released -> label=1 (Resume #1) -->
+  <path d="M 564 190 L 488 190" fill="none" stroke="#5f6368" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="494" y="170" width="64" height="18" rx="9" class="pill"/>
+  <text x="526" y="182" text-anchor="middle" class="edge-label">Resume</text>
+
+  <!-- label=1 -> Thread Released (Suspend #2) -->
+  <path d="M 484 220 L 560 220" fill="none" stroke="#d97706" stroke-width="2" marker-end="url(#arrow-amber)"/>
+  <rect x="494" y="224" width="64" height="18" rx="9" class="pill"/>
+  <text x="526" y="236" text-anchor="middle" class="edge-label" style="fill:#b06000;">2. Suspend</text>
+
+  <!-- Thread Released -> label=2 (Resume #2 -> Done) -->
+  <path d="M 664 252 L 664 294 Q 664 306 652 306 L 488 306" fill="none" stroke="#1e8e3e" stroke-width="2" marker-end="url(#arrow-green)"/>
+  <rect x="518" y="296" width="112" height="20" rx="10" class="pill"/>
+  <text x="574" y="309.5" text-anchor="middle" class="edge-label" style="fill:#137333;">Resume with User</text>
+
+  <!-- State Machine Nodes -->
+  <g filter="url(#shadow)">
+    <!-- label = 0 -->
+    <rect x="268" y="78" width="216" height="60" rx="9" fill="#ffffff" stroke="#1a73e8" stroke-width="1.6"/>
+    <text x="376" y="102" text-anchor="middle" class="node-title" fill="#174ea6">label = 0  (Start)</text>
+    <text x="376" y="122" text-anchor="middle" class="node-sub" fill="#1967d2">label = 1; fetchToken(cont)</text>
+
+    <!-- label = 1 -->
+    <rect x="268" y="176" width="216" height="60" rx="9" fill="#ffffff" stroke="#1a73e8" stroke-width="1.6"/>
+    <text x="376" y="200" text-anchor="middle" class="node-title" fill="#174ea6">label = 1  (Resume #1)</text>
+    <text x="376" y="220" text-anchor="middle" class="node-sub" fill="#1967d2">label = 2; fetchProfile(cont)</text>
+
+    <!-- label = 2 -->
+    <rect x="268" y="276" width="216" height="60" rx="9" fill="#e6f4ea" stroke="#1e8e3e" stroke-width="1.6"/>
+    <text x="376" y="300" text-anchor="middle" class="node-title" fill="#137333">label = 2  (Complete)</text>
+    <text x="376" y="320" text-anchor="middle" class="node-sub" fill="#188038">Return User to caller</text>
+
+    <!-- Suspension / Thread Released Hub -->
+    <rect x="564" y="146" width="198" height="106" rx="10" fill="#fef7e0" stroke="#f9ab00" stroke-width="1.8"/>
+    <text x="663" y="170" text-anchor="middle" class="node-title" fill="#b06000">Thread Released!</text>
+    <text x="663" y="191" text-anchor="middle" class="node-sub" fill="#7c4a03">COROUTINE_SUSPENDED</text>
+    <text x="663" y="210" text-anchor="middle" class="edge-label" style="fill:#7c4a03;">Dispatcher runs other work</text>
+    <text x="663" y="232" text-anchor="middle" class="node-sub" fill="#b06000">cont.resumeWith(result)</text>
+  </g>
+</svg>
