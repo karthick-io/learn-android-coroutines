@@ -34,6 +34,35 @@ Coroutines are **not** OS threads and **not** magic JVM primitives—they are a 
 
 > Mermaid source: [`assets/coroutine-under-the-hood.mmd`](assets/coroutine-under-the-hood.mmd)
 
+```kotlin
+// What you write:
+suspend fun loadUser(): User {
+    val token = fetchToken()     // Suspension point #1
+    return fetchProfile(token)   // Suspension point #2
+}
+
+// What kotlinc generates (simplified CPS state machine):
+fun loadUser(cont: LoadUserContinuation): Any {
+    when (cont.label) {
+        0 -> {
+            cont.label = 1
+            val token = fetchToken(cont)
+            if (token == COROUTINE_SUSPENDED) return COROUTINE_SUSPENDED
+            cont.token = token as String
+            cont.label = 2
+            return fetchProfile(cont.token, cont)
+        }
+        1 -> {
+            cont.token = cont.result as String
+            cont.label = 2
+            return fetchProfile(cont.token, cont)
+        }
+        2 -> return cont.result as User
+        else -> error("Invalid state")
+    }
+}
+```
+
 ---
 
 ## 3. How to Use Coroutines Effectively
