@@ -1,60 +1,95 @@
 # ⚡ Learn Android Coroutines
 
-> A multi-module Kotlin & Jetpack Compose playground for mastering **Android Coroutines & Flow**—with 6 focused topic modules, fast unit tests, and an interactive **Coroutine Lab** Android app.
+> A multi-module Kotlin & Jetpack Compose playground for mastering **Android Coroutines & Flow**—covering what they are, why they're required, how they work under the hood, how to use them effectively, plus 6 runnable modules with unit tests.
+
+---
+
+## 1. What Are Coroutines & Why Are They Required?
+
+A **Kotlin Coroutine** is a lightweight, cancellable computation that can **suspend** (pause without blocking a thread) and **resume** later on the right thread.
+
+### Why Android Needs Coroutines
+
+- **Prevent ANRs & UI jank:** Android draws frames on a single **Main thread** (~16ms per frame at 60fps). Coroutines offload network, database, and CPU work to background pools without freezing the UI.
+- **Replace callback hell:** Write async code sequentially from top to bottom instead of nesting callbacks.
+- **Stop memory leaks automatically:** Through **Structured Concurrency**, scopes like `viewModelScope` and `lifecycleScope` automatically cancel child work when a screen or ViewModel is destroyed.
+- **Scale cheaply:** One OS thread reserves ~1 MB of stack memory; thousands of suspended coroutines fit inside a few kilobytes on the heap.
+
+![Android Coroutine Execution and Suspension Flow](assets/coroutine-execution-flow.svg)
+
+> Mermaid source: [`assets/coroutine-execution-flow.mmd`](assets/coroutine-execution-flow.mmd)
+
+---
+
+## 2. Under the Hood: How Coroutines Actually Work
+
+Coroutines are **not** OS threads and **not** magic JVM primitives—they are a **Kotlin compiler transformation**:
+
+1. **Continuation-Passing Style (CPS):** The compiler adds a hidden `Continuation<T>` parameter to every `suspend fun`—an object that knows how to resume execution when a result is ready.
+2. **State Machine (`label` switch):** Every suspension point (`delay`, `withContext`, network I/O) becomes a numbered `label` inside a generated `when (label)` state machine. Local variables are saved as fields on the `Continuation` object.
+3. **Suspend ≠ Block:** At a suspension point, the coroutine returns a `COROUTINE_SUSPENDED` marker and **frees the thread** back to the Dispatcher pool so UI frames or other coroutines can run immediately.
+4. **CoroutineContext & Job Tree:** Every coroutine carries a `CoroutineContext` (`Job` + `CoroutineDispatcher` + `CoroutineExceptionHandler`). Parent `Job`s track their children, so cancelling a parent cascades cancellation down the tree.
+
+```kotlin
+// What you write:
+suspend fun loadUser(): User {
+    val token = fetchToken()     // Suspension point 1 (label = 0 -> 1)
+    return fetchProfile(token)   // Suspension point 2 (label = 1 -> 2)
+}
+
+// What the Kotlin compiler generates (simplified):
+fun loadUser(cont: Continuation<User>): Any {
+    // Saves `token` + `label` on `cont`, returns COROUTINE_SUSPENDED,
+    // and re-enters the next `when (label)` branch via cont.resumeWith(result)
+}
+```
+
+---
+
+## 3. How to Use Coroutines Effectively
+
+| Practice | Why & How | Module |
+| :--- | :--- | :--- |
+| **Start `async` calls together** | Don't write `async { }.await()` per line (that runs sequentially). Launch all `async` blocks inside `coroutineScope`, then `.await()` / `awaitAll()`. | [`01-basics`](examples/01-basics) |
+| **Keep functions main-safe & inject dispatchers** | Switch threads inside repositories with `withContext(ioDispatcher)` and inject `CoroutineDispatcher` so unit tests stay fast and deterministic. | [`01-basics`](examples/01-basics) · [`06-testing`](examples/06-testing) |
+| **Never swallow `CancellationException`** | Always rethrow `CancellationException` before catching general exceptions; check `ensureActive()` in CPU loops and use `NonCancellable` only for `finally` cleanup. | [`02-cancellation`](examples/02-cancellation) |
+| **Match scope to failure policy** | Use `coroutineScope` when all calls must succeed together; use `supervisorScope` for independent UI cards where one failure shouldn't break the rest. | [`03-error-handling`](examples/03-error-handling) |
+| **Cancel stale streams & respect lifecycle** | Use `debounce` + `flatMapLatest` for search boxes, `StateFlow` for UI state, `SharedFlow` for one-shot events, and `collectAsStateWithLifecycle()` in Compose. | [`04-flows`](examples/04-flows) · [`app`](app) |
+| **Always clean up bridged callbacks** | Unregister listeners inside `awaitClose { ... }` in `callbackFlow` and cancel handles in `invokeOnCancellation` for `suspendCancellableCoroutine`. | [`05-callbacks`](examples/05-callbacks) |
+| **Test with virtual time, never `Thread.sleep`** | Use `runTest`, `StandardTestDispatcher`, `advanceTimeBy()`, and `Turbine` so multi-second flows test in milliseconds. | [`06-testing`](examples/06-testing) |
+
+---
+
+## 4. Multi-Module Playground & Examples
 
 ![Learn Android Coroutines Multi-Module Architecture](assets/coroutines-roadmap.svg)
 
 > Mermaid source: [`assets/coroutines-roadmap.mmd`](assets/coroutines-roadmap.mmd)
 
----
-
-## 📦 Modules Included
-
-| Module | Topics Covered | Unit Tests |
+| Module | What's Inside | Verification |
 | :--- | :--- | :--- |
-| [**`app`**](app) | Interactive **Coroutine Lab** Compose UI (`viewModelScope`, `collectAsStateWithLifecycle`, live execution log, `@Preview`) | Runnable APK |
-| [**`examples/01-basics`**](examples/01-basics) | `suspend`, sequential vs. parallel `async`/`awaitAll`, injectable `Dispatchers` | `BasicsExamplesTest` |
-| [**`examples/02-cancellation`**](examples/02-cancellation) | Cooperative cancellation (`ensureActive`), `NonCancellable` cleanup, rethrowing `CancellationException` | `CancellationExamplesTest` |
-| [**`examples/03-error-handling`**](examples/03-error-handling) | `coroutineScope` vs. `supervisorScope`, `withTimeoutOrNull`, exponential backoff retry | `ErrorHandlingExamplesTest` |
-| [**`examples/04-flows`**](examples/04-flows) | Cold `Flow`, debounced `flatMapLatest` search, `combine`, `StateFlow` vs. `SharedFlow` | `FlowExamplesTest` |
-| [**`examples/05-callbacks`**](examples/05-callbacks) | `suspendCancellableCoroutine` (one-shot) & `callbackFlow` + `awaitClose` (listeners) | `CallbackBridgeExamplesTest` |
-| [**`examples/06-testing`**](examples/06-testing) | `runTest`, `StandardTestDispatcher`, virtual clock (`runCurrent` / `advanceTimeBy`), `Turbine` | `TestingPatternsTest` |
+| [**`app`**](app) | Interactive **Coroutine Lab** Compose app (`viewModelScope`, live search, cancellation controls, live execution log, `@Preview`) | `./gradlew :app:assembleDebug` |
+| [**`examples/01-basics`**](examples/01-basics) | `suspend`, sequential vs. parallel `async`/`awaitAll`, `Dispatchers` | `BasicsExamplesTest` (3 tests) |
+| [**`examples/02-cancellation`**](examples/02-cancellation) | `ensureActive()`, `NonCancellable` cleanup, `CancellationException` safety | `CancellationExamplesTest` (4 tests) |
+| [**`examples/03-error-handling`**](examples/03-error-handling) | `coroutineScope` vs. `supervisorScope`, `withTimeoutOrNull`, exponential retry | `ErrorHandlingExamplesTest` (4 tests) |
+| [**`examples/04-flows`**](examples/04-flows) | Cold `Flow`, debounced `flatMapLatest`, `combine`, `StateFlow` vs. `SharedFlow` | `FlowExamplesTest` (4 tests) |
+| [**`examples/05-callbacks`**](examples/05-callbacks) | `suspendCancellableCoroutine` & `callbackFlow` + `awaitClose` | `CallbackBridgeExamplesTest` (3 tests) |
+| [**`examples/06-testing`**](examples/06-testing) | `runTest`, `StandardTestDispatcher`, `advanceTimeBy`, `Turbine` | `TestingPatternsTest` (3 tests) |
 
 ---
 
-## 🚀 How to Run
+## 5. Quick Start
 
-### Run All Unit Tests (Fast, Virtual Time)
 ```bash
+# Run all 21 unit tests across all 6 modules
 ./gradlew test
-```
 
-### Build & Run the Coroutine Lab Android App
-```bash
+# Build the Coroutine Lab Android app
 ./gradlew :app:assembleDebug
 
-# Or with Android CLI:
+# Or deploy / render Compose previews with Android CLI
 android run
 android preview render
 ```
 
----
-
-## ⚠️ Common Coroutine Mistakes vs. Fixes
-
-| Mistake | Correct Pattern | Module |
-| :--- | :--- | :--- |
-| Calling `async { }.await()` immediately on each line | Start all `async` blocks first inside `coroutineScope`, then `.await()` | `01-basics` |
-| Swallowing `CancellationException` in `catch (e: Exception)` | Always rethrow `CancellationException` before handling errors | `02-cancellation` |
-| Using `coroutineScope` for independent home screen widgets | Use `supervisorScope` so one failed call doesn't cancel siblings | `03-error-handling` |
-| Using `flatMapConcat` for live search inputs | Use `debounce` + `distinctUntilChanged` + `flatMapLatest` | `04-flows` |
-| Forgetting `awaitClose` in `callbackFlow` | Always unregister listeners inside `awaitClose { ... }` | `05-callbacks` |
-| Calling `Thread.sleep()` in coroutine unit tests | Use `runTest` + `StandardTestDispatcher` + `advanceTimeBy()` | `06-testing` |
-
----
-
-## 🛠️ Tech Stack
-
-- **Kotlin** `2.3.20` · **Coroutines** `1.10.2` · **Turbine** `1.2.0`
-- **AGP** `9.0.1` (built-in Kotlin) · **Gradle** `9.1.0` · **Compile/Target SDK** `36`
-- **Jetpack Compose BOM** `2025.05.00` · **Material 3** · **Lifecycle Compose** `2.9.0`
+**Tech Stack:** Kotlin `2.3.20` · Coroutines `1.10.2` · Turbine `1.2.0` · AGP `9.0.1` · Gradle `9.1.0` · Compose BOM `2025.05.00` · SDK `36`

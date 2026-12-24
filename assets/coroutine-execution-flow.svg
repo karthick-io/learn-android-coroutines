@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 392" width="760" height="372" role="img" aria-label="Android Coroutine Execution and Suspension Flow">
+  <defs>
+    <style>
+      .title { font: 700 14.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #202124; }
+      .lane-label { font: 700 10px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; letter-spacing: 0.5px; }
+      .node-title-w { font: 700 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #ffffff; }
+      .node-sub-w { font: 500 10px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; fill: #e8f0fe; }
+      .node-title { font: 700 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .node-sub { font: 500 10px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+      .edge-label { font: 600 10px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #3c4043; }
+      .pill { fill: #ffffff; stroke: #dadce0; stroke-width: 1; }
+      .safety-text { font: 600 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #a50e0e; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#5f6368"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1a73e8"/>
+    </marker>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#000000" flood-opacity="0.07"/>
+    </filter>
+  </defs>
+
+  <!-- Outer Card -->
+  <rect x="4" y="4" width="792" height="384" rx="14" fill="#f8f9fa" stroke="#dadce0" stroke-width="1.5"/>
+  <text x="24" y="31" class="title">Android Coroutine Execution &amp; Suspension Flow</text>
+
+  <!-- Lane 1: Main Thread -->
+  <rect x="20" y="46" width="760" height="116" rx="10" fill="#eef4fe" stroke="#c6dafc" stroke-width="1.2"/>
+  <text x="34" y="64" class="lane-label" fill="#174ea6">MAIN THREAD  (Dispatchers.Main — Stays Responsive at 60–120fps)</text>
+
+  <!-- Lane 2: Worker Pool -->
+  <rect x="20" y="182" width="760" height="114" rx="10" fill="#fef9e7" stroke="#fde293" stroke-width="1.2"/>
+  <text x="34" y="200" class="lane-label" fill="#b06000">WORKER POOL (IO / Default)</text>
+
+  <!-- Connectors -->
+  <!-- UI -> Suspend -->
+  <path d="M 200 112 L 260 112" fill="none" stroke="#5f6368" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="205" y="102" width="50" height="19" rx="9.5" class="pill"/>
+  <text x="230" y="115" text-anchor="middle" class="edge-label">launch</text>
+
+  <!-- Suspend -.-> Resume (Main thread free) -->
+  <path d="M 454 112 L 580 112" fill="none" stroke="#1a73e8" stroke-width="1.6" stroke-dasharray="4,4"/>
+  <rect x="462" y="102" width="112" height="20" rx="10" fill="#ffffff" stroke="#aecbfa" stroke-width="1"/>
+  <text x="518" y="115.5" text-anchor="middle" class="edge-label" style="fill:#174ea6;">Main thread free</text>
+
+  <!-- Suspend -> Worker (Down arrow) -->
+  <path d="M 358 144 L 358 214" fill="none" stroke="#5f6368" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="300" y="164" width="116" height="20" rx="10" class="pill"/>
+  <text x="358" y="177.5" text-anchor="middle" class="edge-label">Switch dispatcher</text>
+
+  <!-- Worker -> Resume (Right & Up arrow) -->
+  <path d="M 498 248 L 664 248 Q 676 248 676 236 L 676 146" fill="none" stroke="#5f6368" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="520" y="238" width="124" height="20" rx="10" class="pill"/>
+  <text x="582" y="251.5" text-anchor="middle" class="edge-label">resumeWith(result)</text>
+
+  <!-- Lane 1 Nodes -->
+  <g filter="url(#shadow)">
+    <!-- 1. UI / ViewModel -->
+    <rect x="34" y="79" width="166" height="65" rx="10" fill="#1a73e8" stroke="#1557b0" stroke-width="1.8"/>
+    <text x="117" y="106" text-anchor="middle" class="node-title-w">1. Compose / VM</text>
+    <text x="117" y="126" text-anchor="middle" class="node-sub-w">viewModelScope.launch</text>
+
+    <!-- 2. Suspend point -->
+    <rect x="262" y="79" width="192" height="65" rx="10" fill="#ffffff" stroke="#1a73e8" stroke-width="1.6"/>
+    <text x="358" y="106" text-anchor="middle" class="node-title" fill="#174ea6">2. Suspend Point</text>
+    <text x="358" y="126" text-anchor="middle" class="node-sub" fill="#1967d2">Continuation saves state</text>
+
+    <!-- 4. Resume on Main -->
+    <rect x="584" y="79" width="182" height="65" rx="10" fill="#e6f4ea" stroke="#1e8e3e" stroke-width="1.6"/>
+    <text x="675" y="106" text-anchor="middle" class="node-title" fill="#137333">4. Resume on Main</text>
+    <text x="675" y="126" text-anchor="middle" class="node-sub" fill="#188038">StateFlow -> UI updates</text>
+  </g>
+
+  <!-- Lane 2 Node -->
+  <g filter="url(#shadow)">
+    <rect x="220" y="216" width="278" height="64" rx="10" fill="#ffffff" stroke="#f9ab00" stroke-width="1.8"/>
+    <text x="359" y="242" text-anchor="middle" class="node-title" fill="#b06000">3. Off-Main Execution</text>
+    <text x="359" y="262" text-anchor="middle" class="node-sub" fill="#7c4a03">withContext(ioDispatcher) { fetch() }</text>
+  </g>
+
+  <!-- Lane 3: Structured Concurrency Guardrail -->
+  <g filter="url(#shadow)">
+    <rect x="20" y="314" width="760" height="54" rx="10" fill="#fce8e6" stroke="#d93025" stroke-width="1.5"/>
+    <text x="400" y="336" text-anchor="middle" class="safety-text">Structured Concurrency Safety</text>
+    <text x="400" y="355" text-anchor="middle" class="node-sub" fill="#a50e0e">ViewModel.onCleared() -> Parent Job.cancel() -> Cancels active child work (Zero Memory Leaks)</text>
+  </g>
+</svg>

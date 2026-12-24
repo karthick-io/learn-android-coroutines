@@ -1,0 +1,21 @@
+flowchart TB
+    subgraph Main["Main Thread (Dispatchers.Main — Never Blocked)"]
+        direction LR
+        UI["1. Compose UI / ViewModel<br/>viewModelScope.launch"]
+        Suspend["2. Suspend & Free Main<br/>Continuation saves label + locals"]
+        Resume["4. Resume on Main<br/>Update StateFlow -> Recompose"]
+        UI -->|"Calls suspend fun"| Suspend
+        Suspend -.->|"Main stays responsive (60-120fps)"| Resume
+    end
+
+    subgraph Worker["Worker Pool (Dispatchers.IO / Dispatchers.Default)"]
+        Work["3. Execute Off-Main Work<br/>withContext(ioDispatcher) { fetch() }"]
+    end
+
+    subgraph Safety["Structured Concurrency Guardrail"]
+        Cancel["ViewModel.onCleared() -> Parent Job.cancel() -> Cancels active child work (Zero Leaks)"]
+    end
+
+    Suspend -->|"Switch dispatcher"| Work
+    Work -->|"Continuation.resumeWith(result)"| Resume
+    UI -.->|"Owns Job lifecycle"| Cancel
