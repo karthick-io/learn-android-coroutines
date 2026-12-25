@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" width="760" height="380" role="img" aria-label="Main-Safe Android Coroutine Dispatcher Routing Architecture">
+  <defs>
+    <style>
+      .title { font: 700 14.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #202124; }
+      .col-label { font: 700 10px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #5f6368; letter-spacing: 0.6px; }
+      .node-title { font: 700 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .node-title-w { font: 700 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #ffffff; }
+      .node-sub { font: 500 10px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+      .node-sub-w { font: 500 10px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; fill: #e8f0fe; }
+      .node-desc { font: 400 10px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #5f6368; }
+      .edge-label { font: 600 9.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #3c4043; }
+      .pill { fill: #ffffff; stroke: #dadce0; stroke-width: 1; }
+    </style>
+    <marker id="arrow-dark" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#5f6368"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d93025"/>
+    </marker>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#000000" flood-opacity="0.07"/>
+    </filter>
+  </defs>
+
+  <!-- Outer Card -->
+  <rect x="4" y="4" width="792" height="392" rx="14" fill="#f8f9fa" stroke="#dadce0" stroke-width="1.5"/>
+  <text x="24" y="32" class="title">Main-Safe Thread Routing Across Android Layers</text>
+
+  <!-- Column headers -->
+  <text x="115" y="60" text-anchor="middle" class="col-label">DATA LAYER</text>
+  <text x="315" y="60" text-anchor="middle" class="col-label">DOMAIN / FLOW</text>
+  <text x="515" y="60" text-anchor="middle" class="col-label">VIEWMODEL</text>
+  <text x="698" y="60" text-anchor="middle" class="col-label">COMPOSE UI</text>
+
+  <!-- Forward arrows -->
+  <path d="M 196 156 L 230 156" fill="none" stroke="#5f6368" stroke-width="2" marker-end="url(#arrow-dark)"/>
+  <path d="M 396 156 L 430 156" fill="none" stroke="#5f6368" stroke-width="2" marker-end="url(#arrow-dark)"/>
+  <path d="M 596 156 L 622 156" fill="none" stroke="#5f6368" stroke-width="2" marker-end="url(#arrow-dark)"/>
+
+  <!-- Node 1: Data Layer (IO) -->
+  <g filter="url(#shadow)">
+    <rect x="24" y="76" width="172" height="164" rx="12" fill="#e8f0fe" stroke="#1a73e8" stroke-width="1.8"/>
+    <rect x="38" y="90" width="144" height="24" rx="12" fill="#1a73e8"/>
+    <text x="110" y="106" text-anchor="middle" class="node-sub-w">Dispatchers.IO</text>
+    <text x="110" y="138" text-anchor="middle" class="node-title" fill="#174ea6">Main-Safe Repo</text>
+    <text x="110" y="158" text-anchor="middle" class="node-sub" fill="#1967d2">withContext(io)</text>
+    <text x="110" y="182" text-anchor="middle" class="node-desc">Retrofit · Room · Disk</text>
+    <text x="110" y="198" text-anchor="middle" class="node-desc">DataStore · File I/O</text>
+    <text x="110" y="222" text-anchor="middle" class="node-sub" fill="#174ea6">limitedParallelism()</text>
+  </g>
+
+  <!-- Node 2: Domain / Flow (Default) -->
+  <g filter="url(#shadow)">
+    <rect x="234" y="76" width="162" height="164" rx="12" fill="#fef7e0" stroke="#f9ab00" stroke-width="1.8"/>
+    <rect x="246" y="90" width="138" height="24" rx="12" fill="#e37400"/>
+    <text x="315" y="106" text-anchor="middle" class="node-sub-w" style="fill:#ffffff;">Dispatchers.Default</text>
+    <text x="315" y="138" text-anchor="middle" class="node-title" fill="#b06000">CPU Transforms</text>
+    <text x="315" y="158" text-anchor="middle" class="node-sub" fill="#b06000">.flowOn(default)</text>
+    <text x="315" y="182" text-anchor="middle" class="node-desc">JSON · Sort · Filter</text>
+    <text x="315" y="198" text-anchor="middle" class="node-desc">Diffing · Mapping</text>
+    <text x="315" y="222" text-anchor="middle" class="node-sub" fill="#b06000">ensureActive() loops</text>
+  </g>
+
+  <!-- Node 3: ViewModel (Main.immediate) -->
+  <g filter="url(#shadow)">
+    <rect x="434" y="76" width="162" height="164" rx="12" fill="#f3e8fd" stroke="#9334e6" stroke-width="1.8"/>
+    <rect x="446" y="90" width="138" height="24" rx="12" fill="#8430ce"/>
+    <text x="515" y="106" text-anchor="middle" class="node-sub-w" style="fill:#ffffff;">Main.immediate</text>
+    <text x="515" y="138" text-anchor="middle" class="node-title" fill="#681da8">ViewModel State</text>
+    <text x="515" y="158" text-anchor="middle" class="node-sub" fill="#7627bb">stateIn(5_000)</text>
+    <text x="515" y="182" text-anchor="middle" class="node-desc">debounce() · conflate()</text>
+    <text x="515" y="198" text-anchor="middle" class="node-desc">distinctUntilChanged()</text>
+    <text x="515" y="222" text-anchor="middle" class="node-sub" fill="#681da8">Zero heavy work here</text>
+  </g>
+
+  <!-- Node 4: Compose UI (Main) -->
+  <g filter="url(#shadow)">
+    <rect x="626" y="76" width="150" height="164" rx="12" fill="#e6f4ea" stroke="#1e8e3e" stroke-width="1.8"/>
+    <rect x="640" y="90" width="122" height="24" rx="12" fill="#1e8e3e"/>
+    <text x="701" y="106" text-anchor="middle" class="node-sub-w" style="fill:#ffffff;">Main (&lt;8.3ms)</text>
+    <text x="701" y="138" text-anchor="middle" class="node-title" fill="#137333">Compose UI</text>
+    <text x="701" y="158" text-anchor="middle" class="node-sub" fill="#188038">WithLifecycle()</text>
+    <text x="701" y="182" text-anchor="middle" class="node-desc">Render UI state only</text>
+    <text x="701" y="198" text-anchor="middle" class="node-desc">Stops in onStop()</text>
+    <text x="701" y="222" text-anchor="middle" class="node-sub" fill="#137333">Smooth 60–120fps</text>
+  </g>
+
+  <!-- Verification Guardrail Bar at bottom -->
+  <g filter="url(#shadow)">
+    <rect x="24" y="294" width="752" height="82" rx="12" fill="#fce8e6" stroke="#d93025" stroke-width="1.6"/>
+    <text x="44" y="320" class="node-title" fill="#a50e0e">🛡️ Verification Guardrails — Prove Your App Never Blocks Main</text>
+    <rect x="44" y="334" width="166" height="28" rx="8" fill="#ffffff" stroke="#f6aea9" stroke-width="1"/>
+    <text x="127" y="352" text-anchor="middle" class="node-sub" fill="#a50e0e">StrictMode (Debug)</text>
+
+    <rect x="224" y="334" width="174" height="28" rx="8" fill="#ffffff" stroke="#f6aea9" stroke-width="1"/>
+    <text x="311" y="352" text-anchor="middle" class="node-sub" fill="#a50e0e">Perfetto / Profiler</text>
+
+    <rect x="412" y="334" width="170" height="28" rx="8" fill="#ffffff" stroke="#f6aea9" stroke-width="1"/>
+    <text x="497" y="352" text-anchor="middle" class="node-sub" fill="#a50e0e">JankStats + Macrobench</text>
+
+    <rect x="596" y="334" width="164" height="28" rx="8" fill="#ffffff" stroke="#f6aea9" stroke-width="1"/>
+    <text x="678" y="352" text-anchor="middle" class="node-sub" fill="#a50e0e">Real Budget Phone</text>
+  </g>
+
+  <!-- Dashed verification arrows up to ViewModel & UI -->
+  <path d="M 515 294 L 515 244" fill="none" stroke="#d93025" stroke-width="1.6" stroke-dasharray="4,3" marker-end="url(#arrow-red)"/>
+  <path d="M 701 294 L 701 244" fill="none" stroke="#d93025" stroke-width="1.6" stroke-dasharray="4,3" marker-end="url(#arrow-red)"/>
+  <rect x="546" y="258" width="124" height="19" rx="9.5" class="pill"/>
+  <text x="608" y="271" text-anchor="middle" class="edge-label" style="fill:#a50e0e;">Flags Main-thread leaks</text>
+</svg>

@@ -8,7 +8,7 @@
 
 A **Kotlin Coroutine** is a lightweight, cancellable computation that can **suspend** (pause without blocking a thread) and **resume** later on the right thread.
 
-- **Prevent ANRs & UI jank:** Android renders UI on a single **Main thread** (~16ms per frame at 60fps). Coroutines offload network, database, and CPU work to background pools while keeping UI smooth.
+- **Prevent ANRs & UI jank:** Android renders UI on a single **Main thread** (~8.3ms per frame at 120fps / ~16.6ms at 60fps). Coroutines offload network, database, and CPU work to background pools while keeping UI smooth. *(Deep dive: [PREVENT_ANRS_AND_UI_JANK.md](PREVENT_ANRS_AND_UI_JANK.md))*
 - **Replace callback hell:** Write async logic sequentially from top to bottom.
 - **Prevent memory leaks (Structured Concurrency):** Every coroutine belongs to a parent `CoroutineScope` / `Job` (`viewModelScope`, `lifecycleScope`). Parents wait for children, cancelling a parent cancels all children, and unhandled errors propagate cleanly.
   - **Avoid `GlobalScope`:** It lives for the entire app process, ignores screen lifecycles, leaks memory, and is hard to test. Use `viewModelScope`, `lifecycleScope`, or an injected app-level `CoroutineScope`.
@@ -156,6 +156,9 @@ fun loadUser(cont: LoadUserContinuation): Any {
 ./gradlew :app:assembleDebug   # Build the Coroutine Lab Android app
 android run                    # Or deploy & run with Android CLI
 ```
+
+### 🛡️ Deep Dive — Preventing ANRs & UI Jank
+Want to avoid the hidden coroutine traps that still freeze the Main thread? Read [**`PREVENT_ANRS_AND_UI_JANK.md`**](PREVENT_ANRS_AND_UI_JANK.md) for the **8.3ms frame budget**, 6 real-world ANR/jank traps (`viewModelScope` running on Main, `runBlocking`, missing `flowOn`, `Mutex` vs `synchronized`), and a `StrictMode` + Perfetto verification checklist.
 
 ### 🎯 Test Yourself — Top 15 Interview Questions
 Finished reading this guide? Open [**`INTERVIEW_QUESTIONS.md`**](INTERVIEW_QUESTIONS.md) to quiz yourself on all **15 must-know Android Coroutines & Flow interview questions** (collapsible answers)—every single answer is covered right here above!

@@ -1,0 +1,24 @@
+flowchart LR
+    subgraph UI["UI Layer (Dispatchers.Main)"]
+        Compose["Compose Screen<br/>collectAsStateWithLifecycle()"]
+    end
+
+    subgraph VM["ViewModel (Main.immediate)"]
+        State["StateFlow + debounce / conflate<br/>distinctUntilChanged()"]
+    end
+
+    subgraph Domain["Domain / Flow Pipeline (Dispatchers.Default)"]
+        Transform["Heavy map / filter / sort / diff<br/>.flowOn(defaultDispatcher)"]
+    end
+
+    subgraph Data["Data / Repository (Dispatchers.IO)"]
+        IO["Main-Safe Suspend APIs<br/>withContext(ioDispatcher)<br/>Retrofit · Room · DataStore"]
+    end
+
+    subgraph Guard["Verification Guardrails"]
+        Verify["StrictMode · Perfetto Trace · JankStats · Real Device"]
+    end
+
+    IO --> Transform --> State --> Compose
+    Verify -.->|"Catches Main-thread leaks"| UI
+    Verify -.->|"Flags blocking calls"| VM

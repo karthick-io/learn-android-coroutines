@@ -1,0 +1,19 @@
+flowchart TB
+    subgraph Bad["❌ Unchecked Main Thread (UI Jank & ANR)"]
+        direction LR
+        B1["viewModelScope.launch<br/>Runs on Main.immediate"]
+        B2["Disk / JSON / Sort on Main<br/>Blocks Main Looper (>16.6ms)"]
+        B3["Dropped Frames -> Frozen Frame (>700ms)<br/>5s Input Block = ANR Dialog"]
+        B1 --> B2 --> B3
+    end
+
+    subgraph Good["✅ Main-Safe Coroutines (Smooth 60–120fps)"]
+        direction LR
+        G1["Main Thread (<8.3ms)<br/>Launch + Render UI"]
+        G2["Dispatchers.IO<br/>Network / Room / Files"]
+        G3["Dispatchers.Default<br/>Parse / Sort / Diff"]
+        G4["Main Thread (<8.3ms)<br/>Update StateFlow -> Recompose"]
+        G1 -->|"withContext(IO)"| G2
+        G2 -->|"flowOn(Default)"| G3
+        G3 -->|"Resume on Main"| G4
+    end
